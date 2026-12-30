@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b131b">
+  <meta name="description" content="City on the Brink — a two-player outbreak vs. cure strategy game for one screen.">
+  <title>City on the Brink — Outbreak vs. Cure</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b131b'/%3E%3Ccircle cx='32' cy='32' r='13' fill='none' stroke='%23ff5d47' stroke-width='5'/%3E%3Cpath d='M32 8v9M32 47v9M8 32h9M47 32h9M15 15l6 6M43 43l6 6M49 15l-6 6M21 43l-6 6' stroke='%23ff5d47' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2329d3c2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body data-result="">
+  <!-- Icon sprite -->
+  <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-virus" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="4.4"/>
+      <path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2M5.4 5.4l2.2 2.2M16.4 16.4l2.2 2.2M18.6 5.4l-2.2 2.2M7.6 16.4l-2.2 2.2"/>
+      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-cure" viewBox="0 0 24 24">
+      <path d="M12 2.8l7.2 3v5.4c0 4.5-3 8-7.2 9.6-4.2-1.6-7.2-5.1-7.2-9.6V5.8l7.2-3z"/>
+      <path d="M12 8v8M8 12h8"/>
+    </symbol>
+    <symbol id="i-infect" viewBox="0 0 24 24">
+      <path d="M12 3.2c3.3 4 5.8 6.9 5.8 10.2a5.8 5.8 0 11-11.6 0C6.2 10.1 8.7 7.2 12 3.2z"/>
+      <path d="M9.6 13.6a2.5 2.5 0 002.2 2.4"/>
+    </symbol>
+    <symbol id="i-surge" viewBox="0 0 24 24">
+      <path d="M4 17.5l5.2-5.2 3.2 3.1L19.8 7"/>
+      <path d="M14.6 7h5.2v5.2"/>
+      <path d="M4 21h16" opacity=".45"/>
+    </symbol>
+    <symbol id="i-dna" viewBox="0 0 24 24">
+      <path d="M7.2 3c0 4.8 9.6 5 9.6 9s-9.6 4.2-9.6 9"/>
+      <path d="M16.8 3c0 4.8-9.6 5-9.6 9s9.6 4.2 9.6 9"/>
+      <path d="M8.8 6.4h6.4M8.8 17.6h6.4M9.8 9.6h4.4M9.8 14.4h4.4"/>
+    </symbol>
+    <symbol id="i-treat" viewBox="0 0 24 24">
+      <rect x="3.6" y="8.5" width="16.8" height="7" rx="3.5" transform="rotate(-45 12 12)"/>
+      <path d="M9.5 9.5l5 5"/>
+    </symbol>
+    <symbol id="i-vaccine" viewBox="0 0 24 24">
+      <path d="M12 3l7 2.8v5.3c0 4.4-2.9 7.7-7 9.2-4.1-1.5-7-4.8-7-9.2V5.8L12 3z"/>
+      <path d="M8.8 11.8l2.3 2.3 4.3-4.6"/>
+    </symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24">
+      <path d="M9 3h6M10 3v6.1L5.4 18a2 2 0 001.8 3h9.6a2 2 0 001.8-3L14 9.1V3"/>
+      <path d="M7.6 15h8.8"/>
+      <circle cx="10.6" cy="17.6" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="13.8" cy="14.6" r=".8" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24">
+      <rect x="4.8" y="10.2" width="14.4" height="10.2" rx="2.2"/>
+      <path d="M8.2 10.2V7.4a3.8 3.8 0 017.6 0v2.8"/>
+      <circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-end" viewBox="0 0 24 24">
+      <path d="M4.5 12h14"/>
+      <path d="M13 6.5l5.5 5.5-5.5 5.5"/>
+    </symbol>
+    <symbol id="i-users" viewBox="0 0 24 24">
+      <circle cx="9" cy="8.2" r="3.2"/>
+      <path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/>
+      <circle cx="17.2" cy="9.2" r="2.4"/>
+      <path d="M16.6 14.7c2.7.3 4.4 2.2 4.4 5.3"/>
+    </symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24">
+      <rect x="6" y="6" width="12" height="12" rx="2.2"/>
+      <rect x="9.6" y="9.6" width="4.8" height="4.8" rx="1"/>
+      <path d="M9 2.4V6M15 2.4V6M9 18v3.6M15 18v3.6M2.4 9H6M2.4 15H6M18 9h3.6M18 15h3.6"/>
+    </symbol>
+    <symbol id="i-sound-on" viewBox="0 0 24 24">
+      <path d="M4 9.2v5.6h3.8l5 3.8V5.4l-5 3.8H4z"/>
+      <path d="M16 8.8a4.6 4.6 0 010 6.4M18.8 6.2a8.2 8.2 0 010 11.6"/>
+    </symbol>
+    <symbol id="i-sound-off" viewBox="0 0 24 24">
+      <path d="M4 9.2v5.6h3.8l5 3.8V5.4l-5 3.8H4z"/>
+      <path d="M16.6 9.4l4.8 5.2M21.4 9.4l-4.8 5.2"/>
+    </symbol>
+    <symbol id="i-info" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 11v5.2"/>
+      <circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24">
+      <path d="M4 7h8M17 7h3M4 12h2M11 12h9M4 17h10M19 17h1"/>
+      <circle cx="14.5" cy="7" r="2.2"/>
+      <circle cx="8.5" cy="12" r="2.2"/>
+      <circle cx="16.5" cy="17" r="2.2"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="M6 6l12 12M18 6L6 18"/>
+    </symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24">
+      <path d="M9 5l7 7-7 7"/>
+    </symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24">
+      <path d="M20 11.2A8.2 8.2 0 105.7 15"/>
+      <path d="M20 4.6v6.6h-6.6"/>
+    </symbol>
+    <symbol id="i-target" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="6.8"/>
+      <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+      <path d="M12 2.6v3M12 18.4v3M2.6 12h3M18.4 12h3"/>
+    </symbol>
+    <symbol id="i-steps" viewBox="0 0 24 24">
+      <path d="M4 19c3.2-.4 4.8-2.2 5.4-5.2M10.2 19c3.2-.4 4.8-2.2 5.4-5.2M15.3 19c3.2-.4 4.8-2.2 5.4-5.2"/>
+      <path d="M7.8 9.2c2.4-.2 3.6-1.6 4.1-4"/>
+    </symbol>
+  </svg>
+
+  <div id="app" class="app">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand" aria-label="City on the Brink">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48">
+            <circle cx="24" cy="24" r="20" fill="none" stroke="rgba(244,234,215,.22)" stroke-width="1.5" stroke-dasharray="3 5"/>
+            <path d="M10 34V23h6v11M20 34V16h7v18M31 34V21h7v13" fill="none" stroke="#f4ead7" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="24" cy="24" r="4.2" fill="#ff5d47"/>
+            <path d="M24 12v3M24 33v3M12 24h3M33 24h3" stroke="#ff5d47" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__title">CITY ON THE BRINK</span>
+          <span class="brand__sub">OUTBREAK VS. CURE</span>
+        </span>
+      </div>
+
+      <div class="day-badge" title="Current day">
+        <span class="label">DAY</span>
+        <b id="dayVal">1</b>
+      </div>
+
+      <div class="city-meter" id="cityMeter">
+        <div class="city-meter__head">
+          <span class="label">CITY INFECTION</span>
+          <span class="city-meter__value"><b id="cityInfVal">0.0</b><small>%</small></span>
+          <span class="city-meter__collapse">COLLAPSE AT 75%</span>
+        </div>
+        <div class="meter" role="meter" aria-label="Citywide infection" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cityMeterBar">
+          <div class="meter__fill" id="cityInfFill"></div>
+          <div class="meter__marker" style="left:75%"><span>75</span></div>
+        </div>
+      </div>
+
+      <div class="topbar__actions">
+        <button class="icon-btn" id="howBtn" type="button" aria-label="How to play" title="How to play (?)">
+          <svg class="ico"><use href="#i-info"></use></svg>
+        </button>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Mute sound" title="Sound">
+          <svg class="ico"><use id="soundIcon" href="#i-sound-on"></use></svg>
+        </button>
+        <button class="btn btn--ghost btn--small" id="menuBtn" type="button" title="Menu">
+          <svg class="ico"><use href="#i-menu"></use></svg><span>Menu</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact score bar shown on tablet / mobile -->
+    <div class="match-strip" id="matchStrip" aria-hidden="true">
+      <div class="match-strip__team match-strip__team--outbreak" id="stripOutbreak">
+        <span class="team-dot"></span>
+        <b>OUTBREAK</b>
+        <span class="match-strip__meta" id="stripOutMeta">4 CP</span>
+      </div>
+      <div class="match-strip__mid">
+        <span class="match-strip__turn" id="stripTurn">OUTBREAK TO MOVE</span>
+        <span class="match-strip__day">DAY <b id="stripDay">1</b></span>
+      </div>
+      <div class="match-strip__team match-strip__team--cure" id="stripCure">
+        <span class="match-strip__meta" id="stripCureMeta">VAC 0% · 5 RP</span>
+        <b>CURE</b>
+        <span class="team-dot"></span>
+      </div>
+    </div>
+
+    <!-- Main board -->
+    <main class="board" id="board">
+      <!-- Outbreak panel -->
+      <aside class="panel panel--outbreak" id="outbreakPanel" aria-label="Outbreak player panel">
+        <div class="panel__head">
+          <span class="role-mark role-mark--outbreak"><svg class="ico"><use href="#i-virus"></use></svg></span>
+          <div class="panel__titles">
+            <span class="eyebrow" id="outbreakRole">PLAYER ONE</span>
+            <h2 class="panel__title">OUTBREAK</h2>
+          </div>
+          <span class="panel__status" id="outbreakStatus">TO MOVE</span>
+        </div>
+        <p class="panel__goal">Push citywide infection to <strong>75%</strong> to collapse the city.</p>
+
+        <div class="ap-block">
+          <div class="ap-block__top">
+            <span class="label">CONTAGION POINTS</span>
+            <span class="ap-count"><b id="outbreakAp">4</b><span>/ 4 CP</span></span>
+          </div>
+          <div class="pips pips--outbreak" id="outbreakPips" aria-hidden="true"></div>
+        </div>
+
+        <div class="target-note">
+          <svg class="ico"><use href="#i-target"></use></svg>
+          <span>Target</span>
+          <b id="outbreakTarget">—</b>
+        </div>
+
+        <div class="action-list">
+          <button class="action action--outbreak" id="seedBtn" type="button" data-action="seed">
+            <span class="action__icon"><svg class="ico"><use href="#i-infect"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Infect <kbd>1</kbd></span>
+              <span class="action__desc">Add 12% infection in the selected district.</span>
+              <span class="action__preview" id="seedPreview">Select a district</span>
+            </span>
+            <span class="action__cost">1 CP</span>
+          </button>
+          <button class="action action--outbreak" id="surgeBtn" type="button" data-action="surge">
+            <span class="action__icon"><svg class="ico"><use href="#i-surge"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Surge <kbd>2</kbd></span>
+              <span class="action__desc">Add 28% here and 5% in every neighboring district. Needs an active infection here.</span>
+              <span class="action__preview" id="surgePreview">Needs an infected district</span>
+            </span>
+            <span class="action__cost">2 CP</span>
+          </button>
+        </div>
+
+        <div class="section-label"><span>MUTATIONS</span><span class="section-label__note">Permanent · one-time</span></div>
+        <div class="mutation-list" id="mutationList">
+          <button class="mutation" type="button" data-mutation="airborne">
+            <span class="mutation__icon"><svg class="ico"><use href="#i-dna"></use></svg></span>
+            <span class="mutation__body"><b>Airborne</b><small>Natural spread +40%</small></span>
+            <span class="mutation__state" data-state>AIRBORNE</span>
+            <span class="mutation__cost">2 CP</span>
+          </button>
+          <button class="mutation" type="button" data-mutation="resistant">
+            <span class="mutation__icon"><svg class="ico"><use href="#i-treat"></use></svg></span>
+            <span class="mutation__body"><b>Drug-Resistant</b><small>Treat removes 3% less</small></span>
+            <span class="mutation__state" data-state>MUTATE</span>
+            <span class="mutation__cost">2 CP</span>
+          </button>
+          <button class="mutation" type="button" data-mutation="evasive">
+            <span class="mutation__icon"><svg class="ico"><use href="#i-vaccine"></use></svg></span>
+            <span class="mutation__body"><b>Vaccine Evasion</b><small>Vaccinate −25% effect</small></span>
+            <span class="mutation__state" data-state>MUTATE</span>
+            <span class="mutation__cost">2 CP</span>
+          </button>
+        </div>
+
+        <div class="panel__foot">
+          <button class="btn btn--end btn--outbreak" id="outbreakEndBtn" type="button">
+            <span>End turn</span><kbd>E</kbd><svg class="ico"><use href="#i-end"></use></svg>
+          </button>
+          <p class="foot-note">Then the pathogen spreads along every open road.</p>
+        </div>
+      </aside>
+
+      <!-- Map column -->
+      <section class="map-wrap" aria-label="City map">
+        <div class="phase-bar" id="phaseBar" data-tone="outbreak">
+          <span class="phase-bar__dot"></span>
+          <b class="phase-bar__title" id="phaseTitle">OUTBREAK’S TURN</b>
+          <span class="phase-bar__hint" id="phaseHint">Select a district, then choose an action.</span>
+          <span class="phase-bar__spread" id="phaseSpread"></span>
+        </div>
+
+        <div class="map" id="map">
+          <svg class="map__bg" viewBox="0 0 900 680" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <pattern id="cityBlocks" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
+                <rect x="4" y="4" width="20" height="20" rx="2" fill="#14212c"/>
+                <rect x="29" y="4" width="23" height="12" rx="2" fill="#13202a"/>
+                <rect x="29" y="21" width="12" height="31" rx="2" fill="#152430"/>
+                <rect x="4" y="29" width="20" height="23" rx="2" fill="#12202a"/>
+              </pattern>
+              <pattern id="fineStreets" width="28" height="28" patternUnits="userSpaceOnUse">
+                <path d="M28 0H0V28" fill="none" stroke="#e8dcc4" stroke-opacity=".035" stroke-width="1"/>
+              </pattern>
+              <linearGradient id="riverFill" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#173c50"/>
+                <stop offset=".55" stop-color="#0f2b3d"/>
+                <stop offset="1" stop-color="#0b2130"/>
+              </linearGradient>
+              <radialGradient id="mapGlow" cx="48%" cy="46%" r="62%">
+                <stop offset="0" stop-color="#1b3040" stop-opacity=".9"/>
+                <stop offset=".7" stop-color="#0e1821" stop-opacity=".3"/>
+                <stop offset="1" stop-color="#080d13" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="mapFade" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#0a1118" stop-opacity=".6"/>
+                <stop offset=".22" stop-color="#0a1118" stop-opacity="0"/>
+                <stop offset=".82" stop-color="#0a1118" stop-opacity="0"/>
+                <stop offset="1" stop-color="#0a1118" stop-opacity=".55"/>
+              </linearGradient>
+              <path id="riverLabelPath" d="M 322 478 C 406 460 488 478 560 508 C 620 532 684 534 738 508"/>
+            </defs>
+            <rect width="900" height="680" fill="#0b131b"/>
+            <rect width="900" height="680" fill="url(#cityBlocks)" opacity=".82"/>
+            <rect width="900" height="680" fill="url(#fineStreets)"/>
+            <rect width="900" height="680" fill="url(#mapGlow)"/>
+
+            <!-- parks -->
+            <g opacity=".92">
+              <path d="M 682 588 C 728 552 804 560 838 598 C 864 630 830 668 768 664 C 710 660 656 624 682 588 Z" fill="#143229" stroke="#1e473b" stroke-width="1.5"/>
+              <circle cx="738" cy="608" r="12" fill="#1b4337"/><circle cx="780" cy="624" r="16" fill="#193d32"/><circle cx="812" cy="602" r="9" fill="#1c4639"/><circle cx="758" cy="642" r="7" fill="#1c4639"/>
+              <path d="M 42 62 C 84 34 140 42 156 78 C 168 106 134 128 92 122 C 52 116 22 88 42 62 Z" fill="#143229" stroke="#1e473b" stroke-width="1.5"/>
+              <circle cx="84" cy="80" r="13" fill="#1b4337"/><circle cx="116" cy="86" r="10" fill="#193d32"/><circle cx="62" cy="96" r="6" fill="#1c4639"/>
+            </g>
+
+            <!-- river -->
+            <g fill="none" stroke-linecap="round">
+              <path d="M -30 612 C 80 540 152 512 252 478 C 354 444 458 472 560 506 C 654 538 762 500 930 420" stroke="#081018" stroke-width="86" opacity=".85"/>
+              <path d="M -30 612 C 80 540 152 512 252 478 C 354 444 458 472 560 506 C 654 538 762 500 930 420" stroke="#1e4d63" stroke-width="72" opacity=".5"/>
+              <path d="M -30 612 C 80 540 152 512 252 478 C 354 444 458 472 560 506 C 654 538 762 500 930 420" stroke="url(#riverFill)" stroke-width="62"/>
+              <path d="M -30 612 C 80 540 152 512 252 478 C 354 444 458 472 560 506 C 654 538 762 500 930 420" stroke="#3b7891" stroke-width="1.5" opacity=".35" stroke-dasharray="18 26"/>
+              <path d="M 40 588 C 150 534 240 500 330 474 M 460 480 C 520 500 580 524 640 522 M 700 512 C 770 486 830 456 890 430" stroke="#5da0b8" stroke-width="1" opacity=".22" stroke-dasharray="2 14"/>
+            </g>
+
+            <!-- airport runways -->
+            <g stroke="#2a4152" stroke-width="5" stroke-linecap="round" opacity=".8">
+              <path d="M 742 42 L 846 92"/>
+              <path d="M 772 90 L 838 30"/>
+            </g>
+            <g fill="#34526a" opacity=".5">
+              <rect x="860" y="42" width="10" height="7" rx="1.5"/>
+              <rect x="876" y="56" width="10" height="7" rx="1.5"/>
+              <rect x="722" y="104" width="10" height="7" rx="1.5"/>
+            </g>
+
+            <!-- bridges and arterial roads -->
+            <g stroke="#22384a" stroke-width="10" stroke-linecap="round" opacity=".92">
+              <path d="M 336 496 L 352 528"/>
+              <path d="M 512 548 L 506 574"/>
+              <path d="M 158 500 L 140 538"/>
+              <path d="M 676 536 L 688 566"/>
+            </g>
+            <g fill="none" stroke="#1b2d3d" stroke-linecap="round">
+              <path d="M 350 325 C 420 330 500 330 600 320" stroke-width="10" opacity=".55"/>
+              <path d="M 380 270 C 400 350 390 430 390 520" stroke-width="10" opacity=".45"/>
+              <ellipse cx="450" cy="330" rx="350" ry="268" stroke-width="8" opacity=".32" stroke-dasharray="1 14"/>
+            </g>
+
+            <rect width="900" height="680" fill="url(#mapFade)"/>
+            <text class="map__river-text" font-size="10.5" letter-spacing="4.2">
+              <textPath href="#riverLabelPath" startOffset="36%">VANE RIVER</textPath>
+            </text>
+            <g transform="translate(852 628)" opacity=".62">
+              <circle r="17" fill="none" stroke="#e8dcc4" stroke-opacity=".28"/>
+              <path d="M0 -12 L4 2 L0 0 L-4 2 Z" fill="#e8dcc4" fill-opacity=".72"/>
+              <text x="0" y="-20" text-anchor="middle" font-size="9" fill="#e8dcc4" fill-opacity=".7" font-family="JetBrains Mono, monospace" letter-spacing="1">N</text>
+            </g>
+          </svg>
+
+          <svg class="map__links" id="mapLinks" viewBox="0 0 900 680" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="map__nodes" id="mapNodes"></div>
+          <div class="map__scrim" id="mapScrim" aria-hidden="true"></div>
+        </div>
+
+        <div class="inspector" id="inspector">
+          <div class="inspector__name">
+            <span class="label">SELECTED DISTRICT</span>
+            <div class="inspector__title"><b id="inspName">—</b><span id="inspPop"></span></div>
+          </div>
+          <div class="inspector__stats">
+            <div class="stat stat--inf"><span>INFECTED</span><b id="inspInf">0%</b></div>
+            <div class="stat stat--imm"><span>IMMUNE</span><b id="inspImm">0%</b></div>
+            <div class="stat stat--sus"><span>SUSCEPTIBLE</span><b id="inspSus">100%</b></div>
+          </div>
+          <div class="inspector__legend" aria-hidden="true">
+            <span><i class="legend-dot legend-dot--inf"></i>Infected</span>
+            <span><i class="legend-dot legend-dot--imm"></i>Immune</span>
+            <span><i class="legend-dot legend-dot--sus"></i>Susceptible</span>
+          </div>
+        </div>
+
+        <div class="log" id="log" aria-live="polite">
+          <div class="log__head"><span class="label">LIVE LOG</span><span class="log__day" id="logDay">DAY 1</span></div>
+          <ol class="log__list" id="logList"></ol>
+        </div>
+      </section>
+
+      <!-- Cure panel -->
+      <aside class="panel panel--cure" id="curePanel" aria-label="Cure player panel">
+        <div class="panel__head">
+          <span class="role-mark role-mark--cure"><svg class="ico"><use href="#i-cure"></use></svg></span>
+          <div class="panel__titles">
+            <span class="eyebrow" id="cureRole">PLAYER TWO</span>
+            <h2 class="panel__title">CURE</h2>
+          </div>
+          <span class="panel__status" id="cureStatus">WAITING</span>
+        </div>
+        <p class="panel__goal">Finish the <strong>vaccine</strong> — or clear every infection — before the city collapses.</p>
+
+        <div class="vaccine-block">
+          <div class="ap-block__top">
+            <span class="label">VACCINE PROGRESS</span>
+            <span class="vaccine-count"><b id="vaccineVal">0</b><span>%</span></span>
+          </div>
+          <div class="vax-meter" id="vaxMeter" role="meter" aria-label="Vaccine progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="vax-meter__fill" id="vaccineFill"></div>
+            <span class="vax-meter__tick" style="left:25%"></span>
+            <span class="vax-meter__tick" style="left:50%"></span>
+            <span class="vax-meter__tick" style="left:75%"></span>
+          </div>
+          <p class="vaccine-powers">Treat <b id="treatPowerVal">−10%</b> · Vaccinate <b id="vaccinatePowerVal">+10%</b> <span id="researchLeft"></span></p>
+        </div>
+
+        <div class="ap-block">
+          <div class="ap-block__top">
+            <span class="label">RESPONSE POINTS</span>
+            <span class="ap-count"><b id="cureAp">5</b><span>/ 5 RP</span></span>
+          </div>
+          <div class="pips pips--cure" id="curePips" aria-hidden="true"></div>
+        </div>
+
+        <div class="target-note">
+          <svg class="ico"><use href="#i-target"></use></svg>
+          <span>Target</span>
+          <b id="cureTarget">—</b>
+        </div>
+
+        <div class="action-list action-list--cure">
+          <button class="action action--cure" id="treatBtn" type="button" data-action="treat">
+            <span class="action__icon"><svg class="ico"><use href="#i-treat"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Treat <kbd>1</kbd></span>
+              <span class="action__desc">Cut infection here. Half of those treated recover with immunity.</span>
+              <span class="action__preview" id="treatPreview">Select an infected district</span>
+            </span>
+            <span class="action__cost">1 RP</span>
+          </button>
+          <button class="action action--cure" id="vaccinateBtn" type="button" data-action="vaccinate">
+            <span class="action__icon"><svg class="ico"><use href="#i-vaccine"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Vaccinate <kbd>2</kbd></span>
+              <span class="action__desc">Protect susceptible residents from infection and spread.</span>
+              <span class="action__preview" id="vaccinatePreview">Select a district with susceptible residents</span>
+            </span>
+            <span class="action__cost">1 RP</span>
+          </button>
+          <button class="action action--cure" id="researchBtn" type="button" data-action="research">
+            <span class="action__icon"><svg class="ico"><use href="#i-flask"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Research <kbd>3</kbd></span>
+              <span class="action__desc">Advance the vaccine. At 100% the Cure wins immediately.</span>
+              <span class="action__preview" id="researchPreview">+8% vaccine</span>
+            </span>
+            <span class="action__cost">2 RP</span>
+          </button>
+          <button class="action action--cure" id="quarantineBtn" type="button" data-action="quarantine">
+            <span class="action__icon"><svg class="ico"><use href="#i-lock"></use></svg></span>
+            <span class="action__body">
+              <span class="action__name">Quarantine <kbd>4</kbd></span>
+              <span class="action__desc">Seal every road through this district until after the next spread.</span>
+              <span class="action__preview" id="quarantinePreview">Seal 0 roads</span>
+            </span>
+            <span class="action__cost">2 RP</span>
+          </button>
+        </div>
+
+        <div class="panel__foot">
+          <button class="btn btn--end btn--cure" id="cureEndBtn" type="button">
+            <span>End turn</span><kbd>E</kbd><svg class="ico"><use href="#i-end"></use></svg>
+          </button>
+          <p class="foot-note">Overnight: every infected district recovers 1%.</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Start screen -->
+  <div class="overlay overlay--start is-open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="start">
+      <div class="start__eyebrow"><span></span>A TWO-PLAYER STRATEGY GAME<span></span></div>
+      <h1 class="start__title" id="startTitle">
+        <span class="start__title-top">CITY ON THE</span>
+        <span class="start__title-main">BRINK</span>
+      </h1>
+      <p class="start__tagline">One city. Two sides. Only one can win.</p>
+
+      <div class="versus">
+        <article class="versus__side versus__side--outbreak">
+          <div class="versus__glow"></div>
+          <div class="versus__top">
+            <span class="role-mark role-mark--outbreak"><svg class="ico"><use href="#i-virus"></use></svg></span>
+            <span class="eyebrow">PLAYER ONE</span>
+          </div>
+          <h2>OUTBREAK</h2>
+          <p>Spread the pathogen, mutate it, and push citywide infection to <b>75%</b>.</p>
+          <div class="versus__goal">GOAL · COLLAPSE THE CITY</div>
+        </article>
+        <div class="versus__vs" aria-hidden="true"><span>VS</span></div>
+        <article class="versus__side versus__side--cure">
+          <div class="versus__glow"></div>
+          <div class="versus__top">
+            <span class="role-mark role-mark--cure"><svg class="ico"><use href="#i-cure"></use></svg></span>
+            <span class="eyebrow">PLAYER TWO</span>
+          </div>
+          <h2>CURE</h2>
+          <p>Treat the sick, vaccinate the healthy, and finish the <b>vaccine</b> before the city falls.</p>
+          <div class="versus__goal">GOAL · VACCINE 100%</div>
+        </article>
+      </div>
+
+      <div class="modes">
+        <button class="mode-btn mode-btn--primary" type="button" data-mode="local">
+          <span class="mode-btn__icon"><svg class="ico"><use href="#i-users"></use></svg></span>
+          <span class="mode-btn__text"><b>Pass &amp; Play</b><small>Two players, one screen · Outbreak moves first</small></span>
+          <svg class="ico mode-btn__arrow"><use href="#i-chevron"></use></svg>
+        </button>
+        <div class="mode-row">
+          <button class="mode-btn" type="button" data-mode="solo_outbreak">
+            <span class="mode-btn__icon"><svg class="ico"><use href="#i-virus"></use></svg></span>
+            <span class="mode-btn__text"><b>Play as Outbreak</b><small>Infect the city vs. Cure AI</small></span>
+          </button>
+          <button class="mode-btn" type="button" data-mode="solo_cure">
+            <span class="mode-btn__icon"><svg class="ico"><use href="#i-cure"></use></svg></span>
+            <span class="mode-btn__text"><b>Play as Cure</b><small>Save the city vs. Outbreak AI</small></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="start__links">
+        <button class="text-btn" id="startHowBtn" type="button"><svg class="ico"><use href="#i-info"></use></svg>How to play</button>
+        <span class="start__dot">·</span>
+        <span>15.2 million residents. 12 districts. One chance.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="overlay overlay--modal" id="howOverlay" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <div class="modal modal--how">
+      <div class="modal__head">
+        <div>
+          <span class="eyebrow">FIELD MANUAL</span>
+          <h2 id="howTitle">How to play</h2>
+        </div>
+        <button class="icon-btn" id="howCloseBtn" type="button" aria-label="Close how to play"><svg class="ico"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal__body how">
+        <section class="how__intro">
+          <p><b>City on the Brink</b> is a hot-seat duel for two players (or one player against the AI). The <b class="t-out">Outbreak</b> tries to collapse the city. The <b class="t-cure">Cure</b> tries to finish a vaccine in time. Outbreak always moves first.</p>
+        </section>
+
+        <div class="how__grid">
+          <section class="how__card how__card--outbreak">
+            <h3><svg class="ico"><use href="#i-virus"></use></svg>You are the Outbreak</h3>
+            <p>You get <b>4 Contagion Points (CP)</b> each turn. Win immediately when citywide infection reaches <b>75%</b>.</p>
+            <ul class="how__list">
+              <li><span class="pill">1 CP</span><div><b>Infect</b> — add 12% infection to the selected district (up to its susceptible residents).</div></li>
+              <li><span class="pill">2 CP</span><div><b>Surge</b> — add 28% infection to a district that already has an active infection, and 5% to each of its neighbors.</div></li>
+              <li><span class="pill">2 CP</span><div><b>Mutate</b> — buy one permanent mutation: <b>Airborne</b> (+40% natural spread), <b>Drug-Resistant</b> (Treat −3%), or <b>Vaccine Evasion</b> (Vaccinate −25%).</div></li>
+            </ul>
+          </section>
+          <section class="how__card how__card--cure">
+            <h3><svg class="ico"><use href="#i-cure"></use></svg>You are the Cure</h3>
+            <p>You get <b>5 Response Points (RP)</b> each turn. Win immediately when the <b>vaccine reaches 100%</b> — or when every district has 0% infection.</p>
+            <ul class="how__list">
+              <li><span class="pill">1 RP</span><div><b>Treat</b> — remove 10% infection from the selected district (more as the vaccine advances). Half of those treated recover with immunity.</div></li>
+              <li><span class="pill">1 RP</span><div><b>Vaccinate</b> — add 10% immunity to susceptible residents (more as the vaccine advances). Immune residents cannot be infected or spread to.</div></li>
+              <li><span class="pill">2 RP</span><div><b>Research</b> — add 8% to the vaccine. At 100%, you win at once.</div></li>
+              <li><span class="pill">2 RP</span><div><b>Quarantine</b> — seal every road touching the selected district until after the next Spread Phase.</div></li>
+            </ul>
+          </section>
+        </div>
+
+        <section class="how__card how__card--flow">
+          <h3><svg class="ico"><use href="#i-steps"></use></svg>The day, step by step</h3>
+          <ol class="how__steps">
+            <li><b>Outbreak acts.</b> Spend CP on Infect, Surge or a mutation, then end the turn.</li>
+            <li><b>Spread Phase.</b> Along every open road, infection flows from infected districts into susceptible residents next door. The more infected and the more susceptible, the bigger the jump. Then all quarantines expire.</li>
+            <li><b>Cure acts.</b> Spend RP on Treat, Vaccinate, Research or Quarantine, then end the turn.</li>
+            <li><b>Overnight.</b> Every infected district recovers 1% on its own. A new day begins.</li>
+          </ol>
+          <p class="how__note">Every district’s residents split into <b>Infected</b>, <b>Immune</b> (vaccinated or recovered) and <b>Susceptible</b>. They always add up to 100%. Citywide infection, shown at the top, is weighted by district population — Midtown’s 2.0M matters more than Airport’s 0.7M.</p>
+        </section>
+
+        <div class="how__grid how__grid--two">
+          <section class="how__card">
+            <h3>Controls</h3>
+            <ul class="how__plain">
+              <li>Click or tap a district on the map, then choose an action.</li>
+              <li>Outbreak keys: <kbd>1</kbd> Infect · <kbd>2</kbd> Surge · <kbd>3</kbd>–<kbd>5</kbd> mutations.</li>
+              <li>Cure keys: <kbd>1</kbd> Treat · <kbd>2</kbd> Vaccinate · <kbd>3</kbd> Research · <kbd>4</kbd> Quarantine.</li>
+              <li><kbd>E</kbd> ends the turn, <kbd>?</kbd> opens this manual, <kbd>Esc</kbd> closes any window.</li>
+              <li>Preview lines on each button show exactly what will happen.</li>
+            </ul>
+          </section>
+          <section class="how__card">
+            <h3>Winning</h3>
+            <ul class="how__plain">
+              <li><b class="t-out">Outbreak wins</b> the moment citywide infection reaches 75% — check the mark on the top meter.</li>
+              <li><b class="t-cure">Cure wins</b> the moment vaccine progress reaches 100%, or the last infection is cleared.</li>
+              <li>If neither happens, the next day begins. There is no day limit — every turn counts.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--primary" id="howDoneBtn" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-game menu -->
+  <div class="overlay overlay--modal" id="menuOverlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+    <div class="modal modal--menu">
+      <div class="modal__head">
+        <div>
+          <span class="eyebrow">PAUSED</span>
+          <h2 id="menuTitle">Menu</h2>
+        </div>
+        <button class="icon-btn" id="menuCloseBtn" type="button" aria-label="Close menu"><svg class="ico"><use href="#i-close"></use></svg></button>
+      </div>
+      <div class="modal__body menu-list">
+        <button class="menu-item" id="resumeBtn" type="button"><svg class="ico"><use href="#i-chevron"></use></svg><span><b>Resume game</b><small>Back to the city map</small></span></button>
+        <button class="menu-item" id="menuHowBtn" type="button"><svg class="ico"><use href="#i-info"></use></svg><span><b>How to play</b><small>Rules, actions and controls</small></span></button>
+        <button class="menu-item" id="restartBtn" type="button"><svg class="ico"><use href="#i-refresh"></use></svg><span><b>Restart game</b><small>Same mode, fresh outbreak</small></span></button>
+        <button class="menu-item" id="mainMenuBtn" type="button"><svg class="ico"><use href="#i-users"></use></svg><span><b>Main menu</b><small>Choose a mode or side</small></span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div class="overlay overlay--end" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="end-card" id="endCard">
+      <div class="end-card__wash" aria-hidden="true"></div>
+      <span class="end-card__icon" id="endIcon"><svg class="ico"><use href="#i-virus"></use></svg></span>
+      <span class="eyebrow" id="endEyebrow">DAY 9 · CITY COLLAPSED</span>
+      <h2 class="end-card__title" id="endTitle">OUTBREAK WINS</h2>
+      <p class="end-card__sub" id="endSub"></p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-card__actions">
+        <button class="btn btn--primary btn--large" id="againBtn" type="button"><svg class="ico"><use href="#i-refresh"></use></svg>Play again</button>
+        <button class="btn btn--ghost btn--large" id="endMenuBtn" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
